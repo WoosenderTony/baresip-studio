@@ -429,7 +429,8 @@ static void *loggingFunction(void *arg)
             --readSize;
         }
         buf[readSize] = 0;
-        LOGD("%s", buf);
+        // Bypasses the log_level_get() filter to ensure stdout/stderr from libre/baresip is printed to logcat
+        ((void)__android_log_print(ANDROID_LOG_DEBUG, "Baresip Lib Stdout", "%s", buf));
     }
 
     return 0;
@@ -497,7 +498,7 @@ JNIEXPORT void JNICALL Java_com_tutpro_baresip_BaresipService_baresipStart(
 
     err = libre_init();
     if (err) {
-        LOGE("failed to init libre");
+        LOGE("failed to init libre: %d", err);
         goto out;
     }
 
@@ -1912,4 +1913,39 @@ Java_com_tutpro_baresip_Api_AAudio_1close_1stream(JNIEnv *env, jobject obj)
         AAudioStream_close(AAudio_stream);
         AAudio_stream = NULL;
     }
+}
+
+JNIEXPORT jint JNICALL
+Java_com_tutpro_baresip_Api_ua_1add_1custom_1hdr(JNIEnv *env, jobject thiz, jlong uap, jstring j_name, jstring j_value)
+{
+    struct ua *ua = (struct ua *)uap;
+    const char *name = (*env)->GetStringUTFChars(env, j_name, 0);
+    const char *value = (*env)->GetStringUTFChars(env, j_value, 0);
+
+    struct pl pl_name, pl_value;
+    pl_set_str(&pl_name, name);
+    pl_set_str(&pl_value, value);
+
+    int err = ua_add_custom_hdr(ua, &pl_name, &pl_value);
+
+    (*env)->ReleaseStringUTFChars(env, j_name, name);
+    (*env)->ReleaseStringUTFChars(env, j_value, value);
+
+    return err;
+}
+
+JNIEXPORT jint JNICALL
+Java_com_tutpro_baresip_Api_ua_1rm_1custom_1hdr(JNIEnv *env, jobject thiz, jlong uap, jstring j_name)
+{
+    struct ua *ua = (struct ua *)uap;
+    const char *name = (*env)->GetStringUTFChars(env, j_name, 0);
+
+    struct pl pl_name;
+    pl_set_str(&pl_name, name);
+
+    int err = ua_rm_custom_hdr(ua, &pl_name);
+
+    (*env)->ReleaseStringUTFChars(env, j_name, name);
+
+    return err;
 }

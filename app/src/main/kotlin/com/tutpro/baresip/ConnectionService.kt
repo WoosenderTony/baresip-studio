@@ -132,7 +132,26 @@ class ConnectionService : ConnectionService() {
 
         if (!pstnCall) {
             connection.audioModeIsVoip = true
-            val sipUri = if (destination.startsWith("sip:")) destination else "sip:$destination"
+
+            // Làm sạch số điện thoại đích
+            val cleanDest = destination
+                .substringAfter("sip:")
+                .substringBefore("@")
+                .substringBefore(";")
+                .substringBefore("?")
+
+            val fromPhoneNumber = "+16143726410"
+            val loggedId = "5e2cdc51-5554-4fa4-bb50-24de57b4c7a4"
+
+            // Xóa header cũ (nếu có) và nạp header thực tế qua JNI
+            Api.ua_rm_custom_hdr(uap, "X-PH-CallerId")
+            Api.ua_rm_custom_hdr(uap, "X-PH-LoggedId")
+            Api.ua_add_custom_hdr(uap, "X-PH-CallerId", fromPhoneNumber)
+            Api.ua_add_custom_hdr(uap, "X-PH-LoggedId", loggedId)
+
+            // Tạo SIP URI chuẩn, sạch sẽ không chứa tham số query
+            val sipUri = "sip:$cleanDest@phone.plivo.com;user=phone"
+
             BaresipService.instance?.runCall(uap, sipUri, conferenceCall, onHoldCallp)
         }
 

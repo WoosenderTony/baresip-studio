@@ -135,4 +135,7 @@ object Api {
 
     external fun AAudio_open_stream(): Int
     external fun AAudio_close_stream()
+
+    external fun ua_add_custom_hdr(ua: Long, name: String, value: String): Int
+    external fun ua_rm_custom_hdr(ua: Long, name: String): Int
 }

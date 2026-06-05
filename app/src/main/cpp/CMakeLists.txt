@@ -44,11 +44,11 @@ set_target_properties(lib_amrnb PROPERTIES IMPORTED_LOCATION
 
 add_library(lib_amrwb STATIC IMPORTED)
 set_target_properties(lib_amrwb PROPERTIES IMPORTED_LOCATION
-        ${distribution_DIR}/amr/lib/${ANDROID_ABI}/libamrwb.a)
+        ${distribution_DIR}/amr/lib/${ANDROID_ABI}/libopencore-amrwb.a)
 
 add_library(lib_amrwbenc STATIC IMPORTED)
 set_target_properties(lib_amrwbenc PROPERTIES IMPORTED_LOCATION
-        ${distribution_DIR}/amr/lib/${ANDROID_ABI}/libamrwbenc.a)
+        ${distribution_DIR}/amr/lib/${ANDROID_ABI}/libvo-amrwbenc.a)
 
 add_library(lib_zrtpcppcore STATIC IMPORTED)
 set_target_properties(lib_zrtpcppcore PROPERTIES IMPORTED_LOCATION

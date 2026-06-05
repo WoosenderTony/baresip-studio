@@ -372,7 +372,9 @@ object Utils {
     }
 
     fun checkUri(uri: String): Boolean {
-        return checkSipUri(uri) || isTelUri(uri)
+        // Loại bỏ phần query parameters (từ dấu ?) trước khi kiểm tra định dạng
+        val cleanUri = uri.substringBefore("?")
+        return checkSipUri(cleanUri) || isTelUri(cleanUri)
     }
 
     fun telToSip(telUri: String, account: Account): String {
