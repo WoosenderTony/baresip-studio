@@ -43,6 +43,11 @@ class Account(val accp: Long, virtualAor: String? = null) {
     var numericKeypad = false
     var customParams = ""
 
+    val callerId: String
+        get() = if (Utils.paramExists(customParams, "caller_id")) Utils.paramValue(customParams, "caller_id") else ""
+    val plivoLoggedId: String
+        get() = if (Utils.paramExists(customParams, "logged_id")) Utils.paramValue(customParams, "logged_id") else ""
+
     init {
         if (accp != 0L) {
             if (authPass == "")

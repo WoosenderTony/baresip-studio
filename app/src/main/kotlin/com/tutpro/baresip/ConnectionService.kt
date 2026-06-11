@@ -140,8 +140,11 @@ class ConnectionService : ConnectionService() {
                 .substringBefore(";")
                 .substringBefore("?")
 
-            val fromPhoneNumber = "+16143726410"
-            val loggedId = "5e2cdc51-5554-4fa4-bb50-24de57b4c7a4"
+            val ua = UserAgent.ofUap(uap)
+            Log.d(TAG, "onCreateOutgoingConnection: uap=$uap, ua=$ua, account=${ua?.account}")
+
+            val fromPhoneNumber = ua?.account?.callerId?.takeIf { it.isNotEmpty() } ?: "+16143726410"
+            val loggedId = ua?.account?.plivoLoggedId?.takeIf { it.isNotEmpty() } ?: "5e2cdc51-5554-4fa4-bb50-24de57b4c7a4"
 
             // Xóa header cũ (nếu có) và nạp header thực tế qua JNI
             Api.ua_rm_custom_hdr(uap, "X-PH-CallerId")
@@ -150,7 +153,8 @@ class ConnectionService : ConnectionService() {
             Api.ua_add_custom_hdr(uap, "X-PH-LoggedId", loggedId)
 
             // Tạo SIP URI chuẩn, sạch sẽ không chứa tham số query
-            val sipUri = "sip:$cleanDest@phone.plivo.com;user=phone"
+            val plivoDomain = ua?.account?.let { Utils.aorDomain(it.aor) } ?: "phone.plivo.com"
+            val sipUri = "sip:$cleanDest@$plivoDomain;user=phone"
 
             BaresipService.instance?.runCall(uap, sipUri, conferenceCall, onHoldCallp)
         }

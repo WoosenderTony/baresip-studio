@@ -30,9 +30,7 @@ configure<ApplicationExtension> {
     }
     buildTypes {
         debug {
-            ndk {
-                abiFilters.add("x86_64")
-            }
+            // x86_64 is missing in distribution directory, so only build for arm ABIs
         }
         release {
             isMinifyEnabled = true
